@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>her side — live</title>
+<style>
+  body { font-family:system-ui,sans-serif; background:#120a10; color:#fff;
+    margin:0; padding:20px; }
+  h1 { font-size:1.2rem; color:#ff6f91; margin-bottom:4px; }
+  .sub { font-size:.8rem; opacity:.5; margin-bottom:18px; }
+  .log { background:#1e1218; border-radius:14px; padding:16px; }
+  .entry { padding:10px 0; border-bottom:1px solid #2e1f28; }
+  .entry:last-child { border:none; }
+  .ev { font-size:.75rem; text-transform:uppercase; letter-spacing:1px; opacity:.5; }
+  .val { font-size:1.05rem; margin-top:4px; color:#ffd166; word-break:break-word; }
+  .val.msg { color:#7ed957; font-weight:bold; font-size:1.15rem; }
+  .time { font-size:.7rem; opacity:.35; margin-top:2px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#7ed957; margin-right:6px; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50%{opacity:.3} }
+</style>
+</head>
+<body>
+  <h1><span class="dot"></span>her side — live</h1>
+  <div class="sub">updates the second she taps or types</div>
+  <div class="log" id="log"><div class="entry"><div class="ev">waiting…</div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBAZZbRQO_DDXZpz73ri0NsViHFDO482VE",
+  authDomain: "web-love-72c85.firebaseapp.com",
+  databaseURL: "https://web-love-72c85-default-rtdb.firebaseio.com/",
+  projectId: "web-love-72c85",
+  storageBucket: "web-love-72c85.firebasestorage.app",
+  messagingSenderId: "1004019324798",
+  appId: "1:1004019324798:web:5bad2e69012dc7290e052f"
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getDatabase(app);
+
+const log = document.getElementById('log');
+
+onValue(ref(db, 'her'), snap => {
+  const d = snap.val();
+  if (!d) return;
+  const time = d.at ? new Date(d.at).toLocaleTimeString() : '';
+  const entry = document.createElement('div');
+  entry.className = 'entry';
+  entry.innerHTML = `
+    <div class="ev">${escapeHtml(d.event)}</div>
+    <div class="val ${d.event === 'message' ? 'msg' : ''}">${escapeHtml(String(d.value))}</div>
+    <div class="time">${time}</div>`;
+  log.prepend(entry);
+});
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
