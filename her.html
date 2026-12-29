@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>for you ♥</title>
+<style>
+  :root { --pink:#ff6f91; --deep:#c2185b; --ink:#5a2a3a; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Georgia,serif; min-height:100vh; color:var(--ink);
+    background:radial-gradient(circle at 20% 20%,#ffe3ec,#fff6f8 60%,#ffeef3);
+    display:flex; align-items:center; justify-content:center; padding:16px; overflow-x:hidden; }
+
+  .screen { display:none; width:100%; max-width:500px;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(12px);
+    border-radius:26px; padding:32px 24px; text-align:center;
+    box-shadow:0 18px 50px rgba(194,24,91,.15); border:1px solid #fff;
+    animation:rise .6s ease both; }
+  .screen.active { display:block; }
+  @keyframes rise { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  h1 { font-size:1.6rem; font-weight:400; color:var(--deep); margin-bottom:10px; }
+  h2 { font-size:1.3rem; font-weight:400; color:var(--deep); margin-bottom:14px; }
+  .muted { font-style:italic; opacity:.7; font-size:.93rem; margin-bottom:20px; line-height:1.6; }
+
+  .memory { font-size:1.05rem; line-height:1.9; margin:14px 0 22px; min-height:5.5em; }
+  .memory b { color:var(--deep); }
+
+  .btn { display:block; width:100%; margin:10px auto 0; font-family:inherit;
+    font-size:1.05rem; padding:15px; border:none; border-radius:50px;
+    background:linear-gradient(135deg,#ff6f91,#c2185b); color:#fff;
+    cursor:pointer; box-shadow:0 8px 22px rgba(194,24,91,.3);
+    transition:transform .15s; }
+  .btn:active { transform:scale(.97); }
+  .btn.ghost { background:#fff; color:var(--deep); border:1px solid #ffd0dd; box-shadow:none; }
+
+  .progress { font-size:.78rem; letter-spacing:1px; text-transform:uppercase;
+    opacity:.55; margin-bottom:14px; }
+
+  textarea { width:100%; min-height:130px; padding:14px; border-radius:16px;
+    border:1px solid #ffd0dd; font-family:inherit; font-size:1rem;
+    resize:vertical; outline:none; margin-bottom:12px; }
+  textarea:focus { border-color:var(--pink); }
+
+  .heart { position:fixed; bottom:-40px; color:var(--pink); opacity:0;
+    pointer-events:none; z-index:0; animation:floatUp linear infinite; }
+  @keyframes floatUp {
+    0%{transform:translateY(0) scale(.8);opacity:0}
+    10%{opacity:.6}
+    100%{transform:translateY(-110vh) scale(1.2);opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="s0">
+  <h1>hey [HER NAME] ♥</h1>
+  <p class="muted">i made you a little walk down memory lane.<br>no pressure. just tap through.</p>
+  <button class="btn" onclick="go('s1')">start</button>
+</div>
+
+<div class="screen" id="s1">
+  <div class="progress">1 of 4</div>
+  <div class="memory" id="m1"></div>
+  <button class="btn ghost" onclick="go('s2')">next →</button>
+</div>
+
+<div class="screen" id="s2">
+  <div class="progress">2 of 4</div>
+  <div class="memory" id="m2"></div>
+  <button class="btn ghost" onclick="go('s3')">next →</button>
+</div>
+
+<div class="screen" id="s3">
+  <div class="progress">3 of 4</div>
+  <div class="memory" id="m3"></div>
+  <button class="btn ghost" onclick="go('s4')">next →</button>
+</div>
+
+<div class="screen" id="s4">
+  <div class="progress">4 of 4</div>
+  <div class="memory" id="m4"></div>
+  <p class="muted">something you want to say back?<br>it goes straight to me. no pressure.</p>
+  <textarea id="herMsg" placeholder="type here…"></textarea>
+  <button class="btn" onclick="sendMsg()">send it ♥</button>
+  <button class="btn ghost" onclick="sendMsg(true)">skip</button>
+</div>
+
+<div class="screen" id="s5">
+  <h2>got it ♥</h2>
+  <p class="muted" id="thanks">thanks for walking through it with me.</p>
+  <button class="btn ghost" onclick="go('s0')">play again ↺</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBAZZbRQO_DDXZpz73ri0NsViHFDO482VE",
+  authDomain: "web-love-72c85.firebaseapp.com",
+  databaseURL: "https://web-love-72c85-default-rtdb.firebaseio.com/",
+  projectId: "web-love-72c85",
+  storageBucket: "web-love-72c85.firebasestorage.app",
+  messagingSenderId: "1004019324798",
+  appId: "1:1004019324798:web:5bad2e69012dc7290e052f"
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getDatabase(app);
+
+/* EDIT MEMORIES HERE */
+const MEMORIES = {
+  m1: "remember that night we <b>[the thing]</b>?<br>i still think about it.",
+  m2: "and the time you <b>[something she did]</b> —<br>that's when i knew.",
+  m3: "the <b>[inside joke / place / food]</b>.<br>still can't do it without thinking of you.",
+  m4: "i'm not asking for anything.<br>just wanted you to remember it was real.<br><br>and it was fun."
+};
+
+document.getElementById('m1').innerHTML = MEMORIES.m1;
+document.getElementById('m2').innerHTML = MEMORIES.m2;
+document.getElementById('m3').innerHTML = MEMORIES.m3;
+document.getElementById('m4').innerHTML = MEMORIES.m4;
+
+window.go = (id) => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 's5') push('viewed_end', true);
+  else push('step', id);
+};
+
+async function push(event, value) {
+  try {
+    await set(ref(db, 'her'), { event, value, at: serverTimestamp() });
+  } catch (e) { console.warn(e); }
+}
+
+window.sendMsg = async (skip) => {
+  const text = skip ? '(skipped)' : document.getElementById('herMsg').value.trim();
+  if (!skip && !text) return;
+  try {
+    await set(ref(db, 'her'), { event: 'message', value: text, at: serverTimestamp() });
+  } catch (e) { console.warn(e); }
+  document.getElementById('thanks').textContent =
+    skip ? "that's okay. thanks for playing." : "sent. thank you for saying it.";
+  go('s5');
+};
+
+setInterval(() => {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['♥','♡','❤'][Math.floor(Math.random()*3)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (12 + Math.random()*18) + 'px';
+  h.style.animationDuration = (7 + Math.random()*6) + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 13000);
+}, 600);
+</script>
+</body>
+</html>
