@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Her Side — Live</title>
+<title>Her Side — Saved History</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:system-ui, -apple-system, sans-serif; background:#120a10; color:#fff;
@@ -24,8 +24,8 @@
 </style>
 </head>
 <body>
-  <h1><span class="dot"></span>her side — live</h1>
-  <div class="sub">updates the second she taps or types</div>
+  <h1><span class="dot"></span>her side — saved history</h1>
+  <div class="sub">every tap and message stays here forever</div>
   <div class="log" id="log">
     <div class="entry"><div class="ev">waiting…</div></div>
   </div>
@@ -49,37 +49,35 @@ const app = initializeApp(FIREBASE_CONFIG);
 const db = getDatabase(app);
 
 const log = document.getElementById('log');
-let initialized = false;
-const seen = new Set();
+let firstLoad = true;
 
-onValue(ref(db, 'her'), snap => {
-  const d = snap.val();
-  if (!d) return;
+onValue(ref(db, 'events'), snap => {
+  const data = snap.val();
+  if (!data) return;
 
-  if (!initialized) {
-    log.innerHTML = '';
-    initialized = true;
-  }
+  // Convert object to array, sort newest first
+  const list = Object.values(data).sort((a, b) => (b.at || 0) - (a.at || 0));
 
-  const key = d.at + '_' + d.event + '_' + d.value;
-  if (seen.has(key)) return;
-  seen.add(key);
+  log.innerHTML = '';
+  firstLoad = false;
 
-  const time = d.at ? new Date(d.at).toLocaleTimeString() : '';
-  const isMsg = d.event === 'message';
+  list.forEach(d => {
+    const time = d.at ? new Date(d.at).toLocaleTimeString() : '';
+    const isMsg = d.event === 'message';
 
-  const entry = document.createElement('div');
-  entry.className = 'entry';
-  entry.innerHTML = `
-    <div class="ev">${isMsg ? '💬 MESSAGE FROM HER' : 'STEP'}</div>
-    <div class="val ${isMsg ? 'msg' : ''}">${escapeHtml(String(d.value))}</div>
-    <div class="time">${time}</div>`;
-  log.prepend(entry);
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    entry.innerHTML = `
+      <div class="ev">${isMsg ? '💬 MESSAGE FROM HER' : 'STEP'}</div>
+      <div class="val ${isMsg ? 'msg' : ''}">${escapeHtml(String(d.value))}</div>
+      <div class="time">${time}</div>`;
+    log.appendChild(entry);
 
-  if (isMsg) {
-    if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
-    document.title = '💬 New message from her!';
-  }
+    if (isMsg && !firstLoad) {
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+      document.title = '💬 New message from her!';
+    }
+  });
 });
 
 function escapeHtml(s) {
