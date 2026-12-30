@@ -39,7 +39,7 @@
 
   .photo-frame { width:100%; border-radius:18px; overflow:hidden; margin:16px 0 22px;
     border:1px solid #413366; box-shadow:0 14px 44px rgba(0,0,0,0.55);
-    aspect-ratio:4/3; background:#191328; }
+    aspect-ratio:4/5; background:#191328; }
   .photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
 
   .btn { display:block; width:100%; margin-top:10px; font-family:inherit;
@@ -79,24 +79,24 @@
   <button class="btn" onclick="go('s1')">Aww, okay →</button>
 </div>
 
-<!-- 1: YOU MATTER -->
+<!-- 1: PHOTO 1 -->
 <div class="screen" id="s1">
   <div class="tag">01 / real talk</div>
   <h1>You matter, seriously.</h1>
   <div class="photo-frame">
-    <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&q=80" alt="bestie vibe" />
+    <img src="https://i.ibb.co/VkLFZ6W/flora1.jpg" alt="Flora" />
   </div>
   <p>Even on days you feel invisible or tired of explaining yourself — <b>you’re my favorite person for a reason.</b><br><br>
-  Your energy, your laugh, the way you show up for people — don't let anyone make you forget that.</p>
+  Look at that energy. Don't ever let anyone dull that.</p>
   <button class="btn" onclick="go('s2')">Keep going</button>
 </div>
 
-<!-- 2: CHECKING ON YOU -->
+<!-- 2: PHOTO 2 -->
 <div class="screen" id="s2">
   <div class="tag">02 / checking on you</div>
   <h1>How’s your heart really?</h1>
   <div class="photo-frame">
-    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=900&q=80" alt="friends" />
+    <img src="https://i.ibb.co/HTFs53XL/flora2.jpg" alt="Flora" />
   </div>
   <p>Not the "I'm fine" you tell everyone else.<br>
   If you’re tired, overwhelmed, happy, or just neutral — <b>you don't have to fake it here.</b><br><br>
@@ -104,24 +104,41 @@
   <button class="btn" onclick="go('s3')">Next</button>
 </div>
 
-<!-- 3: FUNNY / BESTIE VIBE -->
+<!-- 3: PHOTO 3 -->
 <div class="screen" id="s3">
   <div class="tag">03 / bestie rules</div>
   <h1>Official bestie reminder</h1>
+  <div class="photo-frame">
+    <img src="https://i.ibb.co/0R3Lptts/flora3.jpg" alt="Flora" />
+  </div>
   <p>
     • You don't have to carry everything alone.<br>
     • You’re allowed to rest without feeling guilty.<br>
     • If someone stresses you, call me — we’ll laugh about it.<br>
     • And if you ever forget how awesome you are, <b>I’ll remind you.</b>
   </p>
-  <p class="quote">Consider this your daily reminder: kuna mtu anaku-care. 🫂</p>
-  <button class="btn" onclick="go('s4')">Okay, let me talk →</button>
+  <p class="quote">Kuna mtu anaku-care. 🫂</p>
+  <button class="btn" onclick="go('s4')">Next photo →</button>
 </div>
 
-<!-- 4: HER MESSAGE -->
+<!-- 4: PHOTO 4 -->
 <div class="screen" id="s4">
-  <div class="tag">04 / your turn</div>
+  <div class="tag">04 / one more</div>
+  <h1>Keep that same energy.</h1>
+  <div class="photo-frame">
+    <img src="https://i.ibb.co/hJksb5dq/flora4.jpg" alt="Flora" />
+  </div>
+  <p>Honestly, the world needs more people like you.<br><br>Don't let anyone make you shrink.</p>
+  <button class="btn" onclick="go('s5')">Next</button>
+</div>
+
+<!-- 5: PHOTO 5 + MESSAGE -->
+<div class="screen" id="s5">
+  <div class="tag">05 / your turn</div>
   <h1>Talk to me. Niskie.</h1>
+  <div class="photo-frame">
+    <img src="https://i.ibb.co/Gv3CHGdw/flora5.jpg" alt="Flora" />
+  </div>
   <p>Whatever you type here goes <b>straight to my phone</b> and stays saved.<br><br>
   Vent, joke, tell me how you’re really doing, or just say hi. No filters.</p>
   <textarea id="herMsg" placeholder="Andika hapa..."></textarea>
@@ -129,8 +146,8 @@
   <button class="btn ghost" onclick="sendMsg(true)">Skip — I'm okay</button>
 </div>
 
-<!-- 5: DONE -->
-<div class="screen" id="s5">
+<!-- 6: DONE -->
+<div class="screen" id="s6">
   <div class="tag">done</div>
   <h2 id="endTitle">Got it ♥</h2>
   <p id="thanks">Always here for you, Flora.</p>
@@ -155,9 +172,6 @@ const FIREBASE_CONFIG = {
 const app = initializeApp(FIREBASE_CONFIG);
 const db = getDatabase(app);
 
-/* ============================================================
-   WARM BACKGROUND SOUND (soft major chord — feels like a hug)
-============================================================ */
 let audioCtx = null, musicOn = false, nodes = [];
 
 function initAudio() {
@@ -174,7 +188,6 @@ function startMusic() {
   master.gain.value = 0.12;
   master.connect(audioCtx.destination);
 
-  // Warm C major 7 feel: C3, G3, E4, B4
   const freqs = [130.81, 196.00, 329.63, 493.88];
   freqs.forEach((f, i) => {
     const osc = audioCtx.createOscillator();
@@ -210,15 +223,11 @@ function stopMusic() {
 
 window.toggleMusic = () => { if (musicOn) stopMusic(); else startMusic(); };
 
-/* ============================================================
-   NAVIGATION + SAVE
-============================================================ */
 window.go = (id) => {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0, 0);
   saveEvent('step', id);
-
   if (id !== 's0' && !musicOn) startMusic();
 };
 
@@ -236,7 +245,7 @@ window.sendMsg = async (skip) => {
   } catch (e) {}
   document.getElementById('endTitle').textContent = skip ? "Okay, no pressure." : "Message received ♥";
   document.getElementById('thanks').textContent = skip ? "I'm still here if you change your mind." : "I read it. Always here for you, Flora.";
-  go('s5');
+  go('s6');
 };
 </script>
 </body>
